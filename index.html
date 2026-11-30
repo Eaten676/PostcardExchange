@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Postal Exchange India</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Caveat:wght@600&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a slow, tender scroll story: "from India, with love", told in postcards.
+   IDEA: the page behaves like a stack of hand-painted postcards you scroll through; one card zooms until you're inside it.
+   PICTURE: flat painted landscapes (pink sky, red and orange hills, a blue house) whose outlines gently boil like hand-drawn animation.
+   COLOUR and TYPE: off-white paper, near-black ink, cool grey giant type; painted pink, red, orange, blue; Anton display, Manrope text, Caveat notes.
+   LAYOUT: typewriter hero, pinned zoom, numbered 01/ steps with parallax collage, letter-by-letter theme, click-to-open list, deposit tool, sideways dates, join. */
+:root{color-scheme:light dark;--bg:light-dark(#f8f6f2,#16141a);--ink:light-dark(#1d1b1f,#f2ede6);--grey:light-dark(#c3c3c8,#46424d);--soft:light-dark(#6d6a72,#a9a3b0);--card:light-dark(#fffdf9,#221f27);
+ --pink:#f2a5a8;--red:#c8211e;--orange:#d9822b;--blue:#1f47a6;--sky:#7aa7ea;--line:light-dark(#e3dfd8,#34303a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{overflow-x:clip;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Manrope,system-ui,sans-serif;overflow-x:clip}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.55;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .32 0 0 0 0 .24 0 0 0 0 .16 0 0 0 .6 -.2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.01 .28' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .4 0 0 0 0 .3 0 0 0 0 .2 0 0 0 .7 -.36'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E")}
+:root[data-theme=dark] body::before{filter:invert(1);opacity:.22}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body::before{filter:invert(1);opacity:.22}}
+a{color:inherit}.band{padding:clamp(56px,9vw,140px) max(5vw,18px)}.wrap{max-width:1240px;margin:0 auto}
+.disp{font-family:Anton,Impact,sans-serif;font-weight:400;text-transform:uppercase;line-height:.92;letter-spacing:.005em;margin:0}
+h2.disp{font-size:clamp(44px,7vw,96px)}
+.note{font-family:Caveat,cursive;font-size:24px;color:var(--soft)}
+.small{font-size:14px;color:var(--soft)}
+#bar{position:fixed;top:0;left:0;height:4px;width:0;background:var(--red);z-index:9}
+nav{position:fixed;top:12px;right:max(5vw,18px);z-index:8;display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+nav a{font-size:13px;font-weight:700;text-decoration:none;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 13px}
+/* hero */
+.hero{min-height:100svh;display:grid;grid-template-rows:1fr auto auto;padding:0 max(3vw,12px) 4vh;position:relative}
+.type{align-self:center;justify-self:center;font-size:clamp(18px,2.2vw,24px);font-weight:500;color:var(--soft);min-height:1.6em}
+.type i{display:inline-block;width:2px;height:1.1em;background:var(--ink);vertical-align:-3px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.giant{font-size:clamp(52px,12.3vw,200px);color:var(--grey);text-align:center;position:relative;white-space:nowrap}
+.perch{position:absolute;width:clamp(58px,9vw,140px);left:52%;top:-.42em;transform:rotate(-8deg);animation:bob 3s ease-in-out infinite}
+@keyframes bob{50%{transform:rotate(-3deg) translateY(-8px)}}
+.scroll-hint{justify-self:center;margin-bottom:calc(2vh + clamp(40px,6vw,96px))}
+/* postcard */
+.pc{display:block;background:#fffdf9;padding:4.5%;border-radius:3px;box-shadow:0 18px 40px #2a1a1a24,0 2px 6px #2a1a1a1c}
+.pc svg{display:block;width:100%;height:auto}
+/* zoom */
+#zoom{height:100svh;display:grid;place-items:center;overflow:hidden;position:relative}
+#bigcard{width:min(86vw,1000px);transform:scale(.36) rotate(-6deg);will-change:transform}
+#zoomText{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:0 6vw;pointer-events:none}
+#zoomText p{font-size:clamp(40px,7.5vw,120px);color:#fffdf9;text-shadow:0 4px 30px #0004;margin:0}
+.nojs #bigcard{transform:none}.nojs #zoom{height:auto;padding:60px 0}
+/* steps */
+.step{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,5vw,80px);min-height:90vh;align-items:center;border-top:1px solid var(--line);padding:6vh 0}
+.num{font-size:28px;font-weight:500}.step h3{font-family:Anton,sans-serif;font-weight:400;font-size:clamp(34px,4.6vw,60px);text-transform:uppercase;line-height:1;margin:10px 0 14px}
+.step p{max-width:30em;margin:0 0 10px}
+.collage{position:relative;height:min(62vh,520px)}
+.collage .pc{position:absolute;will-change:transform}
+/* theme */
+#theme{min-height:110vh;display:grid;place-content:center;padding:0 5vw;text-align:center;background:var(--pink);color:#1d1b1f;position:relative;overflow:hidden}
+#theme .disp{font-size:clamp(52px,15vw,260px);color:var(--red)}
+#theme .tw{display:inline-block;white-space:nowrap}#theme .tl{display:inline-block}
+#theme .sub{font-size:clamp(18px,2vw,22px);max-width:34em;margin:24px auto 0}
+#theme>p,#theme>h2{position:relative;z-index:1}
+#theme .cloud{position:absolute;z-index:0;fill:var(--red);opacity:.9;animation:drift 40s linear infinite}
+@keyframes drift{from{transform:translateX(-30vw)}to{transform:translateX(130vw)}}
+/* deposit */
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;margin-top:40px;align-items:center}
+label{display:block;font-weight:700;margin:18px 0 6px}input[type=range]{width:100%;accent-color:var(--red);height:32px}
+.big{font-family:Anton,sans-serif;font-size:clamp(80px,13vw,190px);line-height:.9;color:var(--red)}
+/* dates */
+#dates{overflow:hidden}
+.track{display:flex;gap:clamp(18px,3vw,40px);padding:40px max(5vw,18px) 10px;width:max-content}
+.dcard{width:clamp(230px,26vw,330px);flex:none}
+.dcard .pc{transform:rotate(var(--r))}
+.dcard b{display:block;font-family:Anton,sans-serif;font-weight:400;font-size:clamp(40px,5vw,64px);line-height:1;margin-top:18px;text-transform:uppercase}
+@media(max-width:760px){.track{width:auto;flex-direction:column}.dcard{width:min(100%,360px)}}
+/* join */
+.join{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;align-items:start;margin-top:40px}
+.join ol{padding-left:1.3em;margin:0}.join li{margin:0 0 16px;padding-left:6px}
+.qr{background:#fff;padding:14px;border-radius:4px;transform:rotate(3deg);box-shadow:0 18px 40px #2a1a1a24;color:#222;text-align:center}
+.qr img{width:220px;height:220px;display:block}
+.btn{font:700 15px Manrope,sans-serif;min-height:44px;padding:10px 20px;border-radius:999px;border:0;background:var(--ink);color:var(--bg);cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+code{font-size:15px;background:var(--card);border:1px solid var(--line);padding:2px 7px;border-radius:6px;overflow-wrap:anywhere}
+.fine{columns:2 280px;gap:40px;margin-top:40px;padding:0;list-style:none}.fine li{break-inside:avoid;border-top:1px solid var(--line);padding:14px 0}
+.reg{margin-top:56px;padding-top:40px;border-top:1px solid var(--line)}.reg h3{font-size:clamp(40px,6vw,72px);margin-bottom:10px}
+.reg iframe{display:block;width:100%;height:1500px;border:0;margin-top:24px;background:#fff;border-radius:6px}
+footer{padding:12vh max(3vw,12px) 6vh;text-align:center}
+footer .giant{font-size:clamp(44px,10vw,170px)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;opacity:0;transition:opacity .3s;pointer-events:none;z-index:10}.toast.on{opacity:1}
+.hero .giant{white-space:nowrap}@media(max-width:760px){footer .giant{white-space:normal;font-size:16vw;line-height:.95}.dcard{width:min(86%,320px)}#theme .cloud+.cloud{top:auto!important;bottom:5%}#theme .disp{font-size:min(24vw,140px);line-height:.95}#theme .tw{display:block}#theme{min-height:100svh;padding:12vh 6vw}#zoomText p{font-size:13.5vw}.band{padding:64px 20px}.hero .giant{white-space:normal;font-size:23vw;line-height:.88}.perch{left:62%;top:-.3em}.step,.need,.calc,.join{grid-template-columns:minmax(0,1fr)}.collage{height:300px}.needpic{position:static;max-width:420px}nav{display:none}.step{min-height:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style></head><body class="nojs">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+ <filter id="paint" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence id="boil" type="fractalNoise" baseFrequency="0.018" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="7"/></filter>
+ <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="4"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .22 0"/><feComposite in2="SourceGraphic" operator="in"/></filter>
+</defs></svg>
+<div id="bar"></div>
+<nav aria-label="Sections"><a href="#how">How it works</a><a href="#deposit">Deposit</a><a href="#join">Join</a><a href="https://docs.google.com/forms/d/e/1FAIpQLSdWuz2ZWtZfKZmVy3pMLFdjnedtuhGxibNqBMgmVkLTgfBmrQ/viewform" style="background:var(--red);color:#fff;border-color:var(--red)">Register</a></nav>
+
+<header class="hero">
+ <div class="type" aria-label="From India, with love"><span id="typed"></span><i></i></div>
+ <span class="small scroll-hint">(Scroll down to open your mail)</span>
+ <h1 class="disp giant">Postal Exchange<span class="perch" id="perch"></span></h1>
+</header>
+
+<section id="zoom" aria-label="Make art, post it, get postcards back">
+ <div id="bigcard"></div>
+ <div id="zoomText"><p class="disp">Make art.<br>Post it.<br>Get 14 back.</p></div>
+</section>
+
+<section class="band" id="how"><div class="wrap">
+ <p class="small">How it works, 2026 edition · Register by Jan 1 · Post by Jan 15</p>
+ <div id="steps"></div>
+</div></section>
+
+<section id="theme" aria-label="Theme: The Human Spirit">
+ <svg class="cloud" style="top:12%;width:220px" viewBox="0 0 220 60"><path d="M10 50Q0 30 30 28Q40 6 75 14Q100 0 130 16Q170 8 180 30Q215 32 205 50Z" filter="url(#paint)"/></svg>
+ <svg class="cloud" style="top:70%;width:160px;animation-duration:55s;animation-delay:-20s" viewBox="0 0 220 60"><path d="M10 50Q0 30 30 28Q40 6 75 14Q100 0 130 16Q170 8 180 30Q215 32 205 50Z" filter="url(#paint)"/></svg>
+ <p class="small" style="color:#1d1b1f">This round's theme</p>
+ <h2 class="disp" id="themeWord">The Human Spirit</h2>
+ <p class="sub">Kindness, grit, joy, the small acts that make us who we are. Interpret it your way: illustration, photography, collage, lettering. If you can print it, you can post it.</p>
+</section>
+
+<section class="band" id="deposit" style="background:var(--card)"><div class="wrap">
+ <h2 class="disp">Post your cards,<br>get paid for it</h2>
+ <div class="calc">
+  <div>
+   <p>You pay <b>₹750</b>: a ₹350 fee and a ₹400 deposit. Post all your cards and send a photo of the stamped stack by Jan 15, and the deposit comes back by Jan 25, plus a share of every deposit from people who didn't post. If half or more of the group doesn't post, you get back more than you paid.</p>
+   <label for="ppl">Artists who register: <span id="pplV"></span></label><input id="ppl" type="range" min="15" max="200" value="75">
+   <label for="ns">Don't post their cards: <span id="nsV"></span></label><input id="ns" type="range" min="0" max="70" value="20">
+   <p class="small">An example, not a promise. Everyone pays the same ₹400 deposit, past participants included.</p>
+  </div>
+  <div aria-live="polite"><p class="small" style="margin:0">If you post, you get back</p><div class="big" id="back">₹400</div><p id="split"></p></div>
+ </div>
+</div></section>
+
+<section id="dates"><div class="band" style="padding-bottom:0"><div class="wrap"><h2 class="disp">Mark the dates</h2></div></div><div class="track" id="track"></div><div style="height:8vh"></div></section>
+
+<section class="band" id="join"><div class="wrap">
+ <h2 class="disp">How to join</h2>
+ <p>Three friends register through you? Your fee comes back with your deposit.</p>
+ <div class="join">
+  <ol>
+   <li>Pay <b>₹750</b> by UPI to <code>asit.eagle@oksbi</code> <button class="btn" id="copyUpi" type="button" style="min-height:36px;padding:4px 14px;font-size:13px">Copy</button><br><span class="small">The name shows as Asit Datar. Put your Instagram handle in the payment note.</span></li>
+   <li>Posted in an earlier round? DM a photo of a postcard you sent last time to <a href="https://www.instagram.com/artexchangebangalore/">@artexchangebangalore</a> and get <b>₹50 off</b> the fee: pay <b>₹700</b> instead of ₹750. The ₹400 deposit stays the same.</li>
+   <li>Fill the <a href="https://docs.google.com/forms/d/e/1FAIpQLSdWuz2ZWtZfKZmVy3pMLFdjnedtuhGxibNqBMgmVkLTgfBmrQ/viewform">registration form</a> and upload a screenshot of your payment.</li>
+   <li>Design on the <a href="https://canva.link/0uqxazvbpul6xle">14 × 9 cm Canva template</a> and wait for your group's addresses on Jan 3.</li>
+  </ol>
+  <div class="qr"><img alt="UPI QR code for asit.eagle@oksbi" src="data:image/png;base64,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"><div class="note" style="color:#555">scan with any UPI app</div></div>
+ </div>
+
+ <div class="reg" id="register">
+  <h3 class="disp">Register</h3>
+  <p>Paid? Fill the form and upload your payment screenshot. Registration is open from Dec 1 to Jan 1.</p>
+  <p><a class="btn" href="https://docs.google.com/forms/d/e/1FAIpQLSdWuz2ZWtZfKZmVy3pMLFdjnedtuhGxibNqBMgmVkLTgfBmrQ/viewform">Open the registration form</a></p>
+  <div id="formSlot"></div>
+ </div>
+</div></section>
+
+<footer><p class="small">From India, with love</p><p class="disp giant" style="color:var(--grey)">See you in the mailbox</p><p class="small">Art Exchange Bangalore · <a href="https://www.instagram.com/artexchangebangalore/">@artexchangebangalore</a> · #PostalExchangeIndia</p></footer>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+<script>
+{
+const P={hills:['#f2a5a8','#c8211e','#d9822b','#1f47a6','#7aa7ea'],dusk:['#f7c59f','#d9822b','#c8211e','#1f47a6','#f2a5a8'],sea:['#7aa7ea','#1f47a6','#f2a5a8','#c8211e','#fffdf9'],night:['#1f47a6','#7aa7ea','#c8211e','#f2a5a8','#f7c59f'],mint:['#bfe3d2','#2f8f74','#d9822b','#c8211e','#f2a5a8']};
+function scene(kind,pal,cap){
+ const [a,b,c,d,e]=P[pal];let g='';
+ if(kind==='hills')g=`<rect width="300" height="190" fill="${a}"/><path d="M150 40q-4-14 16-14q6-12 24-6q16-4 18 10q14 0 10 10z" fill="${b}" class="drift"/><path d="M-10 70q30-14 70-6q10 6-4 12h-66z" fill="${b}"/><path d="M90 150Q170 70 310 80V190H90Z" fill="${b}"/><path d="M114 92l18-14 18 14z" fill="${e}"/><rect x="120" y="92" width="24" height="18" fill="${d}"/><path d="M-10 115Q120 100 230 190H-10Z" fill="${c}"/>`;
+ if(kind==='sea')g=`<rect width="300" height="190" fill="${a}"/><circle cx="220" cy="62" r="30" fill="${d}"/><path d="M0 110q75-12 150 0t150 0V190H0Z" fill="${b}"/><path d="M0 140q75-10 150 0t150 0V190H0Z" fill="${c}"/><path d="M96 112l26-46v46zm30 0h40l-8 10h-28z" fill="${e}"/>`;
+ if(kind==='peaks')g=`<rect width="300" height="190" fill="${a}"/><circle cx="70" cy="48" r="18" fill="${e}"/><path d="M-10 160L70 70l50 52 50-72 140 110v30H-10Z" fill="${b}"/><path d="M-10 190L80 120l70 40 60-30 100 60Z" fill="${c}"/><path d="M150 190q20-30 60-40" stroke="${d}" stroke-width="9" fill="none"/>`;
+ if(kind==='desk')g=`<rect width="300" height="190" fill="${a}"/><rect x="-10" y="120" width="320" height="80" fill="${b}"/><rect x="60" y="66" width="98" height="64" fill="#fffdf9" transform="rotate(-6 109 98)"/><path d="M76 108Q100 70 140 96" stroke="${c}" stroke-width="10" fill="none" transform="rotate(-6 109 98)"/><rect x="190" y="40" width="14" height="96" fill="${d}" transform="rotate(24 197 88)"/><circle cx="240" cy="150" r="16" fill="${c}"/>`;
+ if(kind==='box')g=`<rect width="300" height="190" fill="${a}"/><path d="M-10 150Q150 130 310 150V190H-10Z" fill="${c}"/><rect x="144" y="110" width="12" height="60" fill="${e}"/><path d="M110 112V80q0-24 26-24h40q24 0 24 24v32Z" fill="${b}"/><rect x="104" y="64" width="40" height="22" fill="#fffdf9" transform="rotate(-14 124 75)"/><path d="M190 72V44l22 6-22 8" fill="${d}"/>`;
+ return `<span class="pc"><svg viewBox="0 0 300 190" role="img" aria-label="${cap||'painted postcard'}"><g filter="url(#paint)">${g}</g><rect width="300" height="190" filter="url(#grain)" fill="#000"/></svg></span>`;
+}
+const $=s=>document.querySelector(s);
+$('#perch').innerHTML=scene('hills','hills','small postcard');
+$('#bigcard').innerHTML=scene('hills','hills','painted postcard of pink sky, red and orange hills and a blue house');
+
+const steps=[
+ ['Register and pay','By Jan 1, pay <b>₹750</b> by UPI: a ₹350 fee and a ₹400 deposit you get back. Then fill the <a href="https://docs.google.com/forms/d/e/1FAIpQLSdWuz2ZWtZfKZmVy3pMLFdjnedtuhGxibNqBMgmVkLTgfBmrQ/viewform">registration form</a>.','Posted cards in an earlier round? DM us a photo of one and get ₹50 off: pay ₹700.',[['desk','dusk'],['sea','sea']]],
+ ['Get your group','On <b>Jan 3</b> you get an email with your group: about 14 artists from across India, with their names, addresses and Instagram handles.','Plus the 14 × 9 cm Canva template, if you want it.',[['peaks','night'],['hills','mint']]],
+ ['Make and post','Print your <b>Human Spirit</b> artwork as postcards and post one to every artist in your group by <b>Jan 15</b>. Send us a photo of the stamped stack to get your deposit back.','Tips: thick card, full address with PIN, your Instagram handle on every card, and hand them over at a post office counter.',[['box','hills'],['desk','mint']]],
+ ['Open your mail','About 14 original postcards land in your mailbox. Your deposit, plus a bonus from the no-shows, comes back by <b>Jan 25</b>.','Share them with #PostalExchangeIndia.',[['sea','dusk'],['peaks','hills']]]
+];
+$('#steps').innerHTML=steps.map((s,i)=>`<article class="step"><div><span class="num">0${i+1}/</span><h3>${s[0]}</h3><p>${s[1]}</p><p class="note">${s[2]}</p></div>
+ <div class="collage">${scene(s[3][0][0],s[3][0][1]).replace('class="pc"','class="pc mini" style="width:62%;left:0;top:8%;transform:rotate(-5deg)"')}${scene(s[3][1][0],s[3][1][1]).replace('class="pc"','class="pc mini" style="width:52%;right:0;top:42%;transform:rotate(4deg)"')}</div></article>`).join('');
+
+$('#themeWord').innerHTML='The Human Spirit'.split(' ').map(w=>`<span class="tw">${[...w].map(ch=>`<span class="tl">${ch}</span>`).join('')}</span>`).join(' ');
+
+
+const ppl=$('#ppl'),ns=$('#ns');
+function calc(){const n=+ppl.value,p=+ns.value,no=Math.round(n*p/100),snd=n-no,pool=no*400,bonus=snd?Math.floor(pool/snd):0;
+ $('#pplV').textContent=n;$('#nsV').textContent=p+'% ('+no+' people)';$('#back').textContent='₹'+(400+bonus);
+ $('#split').textContent=no?`₹400 deposit + ₹${bonus} bonus. ${no} no-shows leave ₹${pool.toLocaleString('en-IN')}, split among ${snd} senders. `+(400+bonus>750?`That's ₹${400+bonus-750} more than the ₹750 you paid.`:400+bonus===750?'That is everything you paid.':''):'Everyone posted: your ₹400 comes straight back.'}
+ppl.addEventListener('input',calc);ns.addEventListener('input',calc);calc();
+
+const dates=[['Dec 1','Registration opens','sea','sea'],['Jan 1','Registration closes, 11:59 pm','peaks','night'],['Jan 3','Group addresses emailed','desk','dusk'],['Jan 15','Last day to post and send proof','box','hills'],['Jan 25','Deposits and bonuses back','hills','mint'],['February','Recap and repost party','sea','dusk']];
+$('#track').innerHTML=dates.map((d,i)=>`<div class="dcard" style="--r:${[-3,2,-2,3,-4,2][i]}deg">${scene(d[2],d[3],d[0])}<b>${d[0]}</b><span>${d[1]}</span></div>`).join('');
+
+/* typewriter */
+const msg='From India, with love';let k=0;const t=$('#typed');
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(reduce)t.textContent=msg;else{const tick=()=>{t.textContent=msg.slice(0,++k);if(k<msg.length)setTimeout(tick,70+Math.random()*60)};setTimeout(tick,500)}
+
+/* hand-drawn boil: desktop only, it is heavy for phone GPUs */
+if(!reduce&&matchMedia('(hover:hover) and (pointer:fine)').matches){const b=document.getElementById('boil');let s=1;setInterval(()=>{s=s%3+1;b.setAttribute('seed',s)},170)}
+
+/* progress */
+const bar=$('#bar');addEventListener('scroll',()=>{const h=document.documentElement;bar.style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight)*100)+'%'},{passive:true});
+
+/* scroll story */
+if(window.gsap&&window.ScrollTrigger&&!reduce){
+ document.body.classList.remove('nojs');gsap.registerPlugin(ScrollTrigger);ScrollTrigger.config({ignoreMobileResize:true});
+ gsap.timeline({scrollTrigger:{trigger:'#zoom',start:'top top',end:'+=160%',scrub:1,pin:true}})
+  .fromTo('#bigcard',{scale:.36,rotate:-6},{scale:()=>Math.max(innerWidth/$('#bigcard').offsetWidth,innerHeight/($('#bigcard').offsetHeight))*1.15,rotate:0,ease:'power1.in'})
+  .fromTo('#zoomText',{opacity:0,y:60},{opacity:1,y:0,duration:.3},'>-0.08').to({},{duration:.35});
+ gsap.utils.toArray('.step').forEach(st=>{
+  gsap.from(st.firstElementChild,{y:60,opacity:0,scrollTrigger:{trigger:st,start:'top 75%',end:'top 40%',scrub:1}});
+  st.querySelectorAll('.mini').forEach((m,i)=>gsap.fromTo(m,{y:160+i*90},{y:-60-i*30,ease:'none',scrollTrigger:{trigger:st,start:'top bottom',end:'bottom top',scrub:true}}));
+ });
+ gsap.from('#themeWord .tl',{yPercent:120,opacity:0,rotate:()=>gsap.utils.random(-20,20),stagger:.04,scrollTrigger:{trigger:'#theme',start:'top 75%',end:'center 55%',scrub:1}});
+ gsap.from('#back',{scale:.6,opacity:0,scrollTrigger:{trigger:'#deposit',start:'top 70%',end:'top 35%',scrub:1}});
+ ScrollTrigger.matchMedia({'(min-width:761px)':()=>{const tr=$('#track');
+  gsap.to(tr,{x:()=>-(tr.scrollWidth-innerWidth),ease:'none',scrollTrigger:{trigger:'#dates',start:'top top',end:()=>'+='+(tr.scrollWidth-innerWidth),scrub:1,pin:true,invalidateOnRefresh:true}})}});
+}
+
+/* the form can be embedded on the public site; inside Claude's viewer the button is used instead */
+if(/\.github\.io$/.test(location.hostname)){const f=document.createElement('iframe');f.src='https://docs.google.com/forms/d/e/1FAIpQLSdWuz2ZWtZfKZmVy3pMLFdjnedtuhGxibNqBMgmVkLTgfBmrQ/viewform?embedded=true';f.title='Registration form';f.loading='lazy';$('#formSlot').append(f);const n=document.createElement('p');n.className='small';n.textContent='Form not loading, or asking you to sign in? Use the button above to open it in a new tab.';$('#formSlot').append(n)}
+
+const toast=$('#toast');
+$('#copyUpi').addEventListener('click',async()=>{try{await navigator.clipboard.writeText('asit.eagle@oksbi');toast.textContent='UPI ID copied'}catch(e){toast.textContent='Copy failed: asit.eagle@oksbi'}toast.classList.add('on');setTimeout(()=>toast.classList.remove('on'),1800)});
+}
+</script>
+</body></html>
